@@ -50,9 +50,11 @@ test("Ajustes ofrece instalación, cierre de sesión y borrado sincronizado", as
 
 test("los scripts integrados de Financia no contienen errores de sintaxis", async () => {
   const html = await read("../index.html");
-  const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
-    .map(match => match[1])
-    .filter(source => source.trim());
+  const scripts = html.split("<script").slice(1).map(block => {
+    const start = block.indexOf(">");
+    const end = block.indexOf("</script>");
+    return start >= 0 && end > start ? block.slice(start + 1, end) : "";
+  }).filter(source => source.trim());
   assert.ok(scripts.length >= 3, "se esperaban los scripts principales de la aplicación");
   scripts.forEach((source, index) => {
     assert.doesNotThrow(() => new Script(source, { filename: "financia-inline-" + index + ".js" }));
