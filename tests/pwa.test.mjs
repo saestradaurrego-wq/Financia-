@@ -71,3 +71,21 @@ test("Financia incluye iconos PNG válidos para Android e iOS", async () => {
   const html = await read("../index.html");
   assert.match(html, /rel="apple-touch-icon" sizes="180x180"/);
 });
+
+test("el aviso de almacenamiento local no contradice la sincronización en la nube", async () => {
+  const html = await read("../index.html");
+  assert.match(html, /sincronizar tus cambios con tu cuenta en la nube/);
+  assert.doesNotMatch(html, /Lo que ingreses se perderá al cerrar la página/);
+});
+test("los iconos PNG tienen las dimensiones declaradas en el manifiesto", async () => {
+  const manifest = JSON.parse(await read("../manifest.webmanifest"));
+  for (const icon of manifest.icons) {
+    const data = await readFile(new URL(".." + icon.src, import.meta.url));
+    assert.equal(data.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+    assert.equal(data.readUInt32BE(16), Number(icon.sizes.split("x")[0]));
+    assert.equal(data.readUInt32BE(20), Number(icon.sizes.split("x")[1]));
+  }
+  const apple = await readFile(new URL("../icons/apple-touch-icon.png", import.meta.url));
+  assert.equal(apple.readUInt32BE(16), 180);
+  assert.equal(apple.readUInt32BE(20), 180);
+});
