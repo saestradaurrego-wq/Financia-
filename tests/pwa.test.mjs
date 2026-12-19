@@ -32,3 +32,17 @@ test("la pantalla sin conexión advierte que no muestra datos financieros", asyn
   const offline = await read("../offline.html");
   assert.match(offline, /saldos y movimientos no se almacenan/i);
 });
+
+test("el service worker no elimina cachés de otras aplicaciones del mismo dominio", async () => {
+  const worker = await read("../sw.js");
+  assert.match(worker, /key\.startsWith\("financia-"\)/);
+});
+test("Ajustes ofrece instalación, cierre de sesión y borrado sincronizado", async () => {
+  const html = await read("../index.html");
+  assert.match(html, /data-act="install-app"/);
+  assert.match(html, /data-act="sign-out"/);
+  assert.match(html, /await window\.FINANCIA_CLOUD_SAVE\(S\)/);
+  assert.match(html, /copia sincronizada de tu cuenta Financia/);
+  assert.doesNotMatch(html, /Esta versión funciona sin cuenta/);
+  assert.doesNotMatch(html, /Supabase Auth/);
+});
