@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { Script } from "node:vm";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
 
@@ -45,4 +46,15 @@ test("Ajustes ofrece instalación, cierre de sesión y borrado sincronizado", as
   assert.match(html, /copia sincronizada de tu cuenta Financia/);
   assert.doesNotMatch(html, /Esta versión funciona sin cuenta/);
   assert.doesNotMatch(html, /Supabase Auth/);
+});
+
+test("los scripts integrados de Financia no contienen errores de sintaxis", async () => {
+  const html = await read("../index.html");
+  const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+    .map(match => match[1])
+    .filter(source => source.trim());
+  assert.ok(scripts.length >= 3, "se esperaban los scripts principales de la aplicación");
+  scripts.forEach((source, index) => {
+    assert.doesNotThrow(() => new Script(source, { filename: "financia-inline-" + index + ".js" }));
+  });
 });
