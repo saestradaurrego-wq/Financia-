@@ -10,7 +10,8 @@ test("el manifiesto identifica Financia como aplicación instalable", async () =
   assert.equal(manifest.name, "Financia — Finanzas personales");
   assert.equal(manifest.display, "standalone");
   assert.equal(manifest.start_url, "/");
-  assert.ok(manifest.icons.some(icon => icon.src === "/icon.svg"));
+  assert.ok(manifest.icons.some(icon => icon.src === "/icons/icon-192.png" && icon.sizes === "192x192"));
+  assert.ok(manifest.icons.some(icon => icon.src === "/icons/icon-512.png" && icon.sizes === "512x512"));
 });
 
 test("la interfaz enlaza el manifiesto y registra el service worker", async () => {
@@ -59,4 +60,14 @@ test("los scripts integrados de Financia no contienen errores de sintaxis", asyn
   scripts.forEach((source, index) => {
     assert.doesNotThrow(() => new Script(source, { filename: "financia-inline-" + index + ".js" }));
   });
+});
+
+test("Financia incluye iconos PNG válidos para Android e iOS", async () => {
+  const paths = ["../icons/icon-192.png", "../icons/icon-512.png", "../icons/apple-touch-icon.png"];
+  for (const path of paths) {
+    const data = await readFile(new URL(path, import.meta.url));
+    assert.equal(data.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", path + " debe ser un PNG válido");
+  }
+  const html = await read("../index.html");
+  assert.match(html, /rel="apple-touch-icon" sizes="180x180"/);
 });
