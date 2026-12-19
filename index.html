@@ -878,7 +878,7 @@ function demoBanner() {
   if (!hasDemo()) return '';
   return '<div class="banner" role="note"><span class="grow"><b>Datos de demostración.</b> ' + (S.settings.showDemo ? 'Los registros marcados como DEMO son ficticios, no son tus cifras.' : 'Los datos de demostración están ocultos.') + '</span><button class="btn sm" data-act="toggle-demo">' + (S.settings.showDemo ? 'Ocultar demo' : 'Mostrar demo') + '</button><button class="btn sm" data-act="remove-demo">Eliminar demo</button></div>';
 }
-function storageBanner() { return storageOK ? '' : '<div class="banner" role="alert"><span class="grow"><b>No se pudo guardar en este navegador.</b> Lo que ingreses se perderá al cerrar la página. Usa Ajustes para copiar una respaldo de tus datos.</span></div>'; }
+function storageBanner() { return storageOK ? '' : '<div class="banner" role="alert"><span class="grow"><b>No se pudo guardar una copia en este dispositivo.</b> Financia intentará sincronizar tus cambios con tu cuenta en la nube. Comprueba tu conexión y espera la confirmación de sincronización antes de cerrar la sesión. También puedes exportar un respaldo desde Ajustes.</span></div>'; }
 
 function viewResumen() {
   var key = ui.month, cur = sumMonth(key), prev = sumMonth(C.addMonths(key, -1)), t = today();
